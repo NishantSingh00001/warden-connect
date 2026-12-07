@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Warden</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <h1>Warden</h1>
+    <p class="subtitle">5 vibe-code security checks, no LLM, no network beyond GitHub.</p>
+  </header>
+
+  <div class="row">
+    <input id="target" type="text" placeholder="owner/repo" autocomplete="off" />
+    <button id="scan">Scan</button>
+  </div>
+
+  <div id="status" class="status" hidden></div>
+  <div id="results"></div>
+
+  <script type="module" src="popup.mjs"></script>
+</body>
+</html>

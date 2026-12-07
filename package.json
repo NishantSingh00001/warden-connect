@@ -1,0 +1,16 @@
+{
+  "name": "warden-connect",
+  "version": "0.1.0",
+  "description": "Discord bot, Slack bot, and browser extension wrapping Warden's 5 vibe-code security checks for any public GitHub repo.",
+  "private": true,
+  "scripts": {
+    "test": "node --test test/*.test.js test/*.test.mjs"
+  },
+  "dependencies": {
+    "@vercel/functions": "^1.5.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}

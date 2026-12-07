@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Warden Security Scanner",
+  "description": "Scan any public GitHub repo for the 5 most common vibe-coded security mistakes, right from your browser.",
+  "version": "0.1.0",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Scan this repo with Warden"
+  },
+  "permissions": ["activeTab"],
+  "host_permissions": [
+    "https://api.github.com/*",
+    "https://raw.githubusercontent.com/*"
+  ]
+}
