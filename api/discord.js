@@ -17,7 +17,7 @@ async function readRawBody(req) {
 }
 
 async function editOriginalResponse(applicationId, interactionToken, content) {
-  await fetch(`${DISCORD_API}/webhooks/${applicationId}/${interactionToken}/messages/@original`, {
+  const r = await fetch(`${DISCORD_API}/webhooks/${applicationId}/${interactionToken}/messages/@original`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -28,6 +28,7 @@ async function editOriginalResponse(applicationId, interactionToken, content) {
       allowed_mentions: { parse: [] }
     })
   });
+  if (!r.ok) console.error(`discord PATCH failed: ${r.status} ${(await r.text()).slice(0, 200)}`);
 }
 
 module.exports = async function handler(req, res) {
@@ -80,6 +81,7 @@ module.exports = async function handler(req, res) {
         const { findings, meta } = await auditRepo(target);
         await editOriginalResponse(interaction.application_id, interaction.token, toChatText(findings, meta));
       } catch (err) {
+        console.error('audit failed:', err.message);
         await editOriginalResponse(interaction.application_id, interaction.token, `Audit failed: ${err.message}`);
       }
     })());
