@@ -90,7 +90,7 @@
   floor.rotation.x = -Math.PI / 2; floor.position.y = FLOOR + 0.01; floor.receiveShadow = true;
   scene.add(floor);
 
-  const ring = new THREE.Mesh(new THREE.RingGeometry(5.3, 5.36, 96), new THREE.MeshBasicMaterial({ color: 0xffd400, transparent: true, opacity: 0.8, side: THREE.DoubleSide }));
+  const ring = new THREE.Mesh(new THREE.RingGeometry(3.9, 3.95, 96), new THREE.MeshBasicMaterial({ color: 0xffd400, transparent: true, opacity: 0.8, side: THREE.DoubleSide }));
   ring.rotation.x = -Math.PI / 2; ring.position.y = FLOOR + 0.02;
   scene.add(ring);
 
