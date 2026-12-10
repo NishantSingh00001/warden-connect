@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try it | Warden Connect</title>
+<meta name="description" content="Run Warden's five security checks on a GitHub repo from Discord, Slack or Chrome.">
+<link rel="preload" href="/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script src="/try.js" defer></script>
+</head>
+<body>
+<header class="bar">
+  <a class="wordmark" href="/">WARDEN<span>/</span>CONNECT</a>
+  <nav>
+    <a href="/checks">Checks</a>
+    <a href="/try" aria-current="page">Try it</a>
+    <a href="/install">Install</a>
+    <a href="https://github.com/NishantSingh00001/warden-connect">Source</a>
+  </nav>
+</header>
+<main>
+  <section class="pagehead">
+    <h1 class="mid">Audit a repo</h1>
+    <p>Enter a public GitHub repo as owner/repo. The audit takes a few seconds and runs the same five checks as the bots.</p>
+  </section>
+  <section class="tryit">
+    <form id="form" autocomplete="off">
+      <label for="repo">Repository</label>
+      <div class="field">
+        <input id="repo" name="repo" type="text" value="NishantSingh00001/Private-Ledger" maxlength="220" spellcheck="false" required>
+        <button class="btn" type="submit" id="go">Run audit</button>
+      </div>
+    </form>
+    <p class="status" id="status" role="status"></p>
+    <pre class="term" id="result" hidden></pre>
+    <ul class="found" id="found"></ul>
+  </section></main>
+<footer>
+  <p>Built by <a href="https://github.com/NishantSingh00001">Nishant Singh</a> on top of <a href="https://github.com/NishantSingh00001/warden">Warden</a>.</p>
+</footer>
+</body>
+</html>

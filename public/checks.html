@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checks | Warden Connect</title>
+<meta name="description" content="Run Warden's five security checks on a GitHub repo from Discord, Slack or Chrome.">
+<link rel="preload" href="/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+
+</head>
+<body>
+<header class="bar">
+  <a class="wordmark" href="/">WARDEN<span>/</span>CONNECT</a>
+  <nav>
+    <a href="/checks" aria-current="page">Checks</a>
+    <a href="/try">Try it</a>
+    <a href="/install">Install</a>
+    <a href="https://github.com/NishantSingh00001/warden-connect">Source</a>
+  </nav>
+</header>
+<main>
+  <section class="pagehead">
+    <h1 class="mid">The five checks</h1>
+    <p>Each check is a deterministic scan over the files in the repo. A finding names the file and the line, so you can go straight to the code.</p>
+  </section>
+  <section class="checks">
+    <dl>
+      <div><dt>secrets-in-frontend-code</dt><dd>API keys and tokens in source that ships to the browser. Keys belong in an untracked <code>.env</code> or in the user's own browser storage.</dd></div>
+      <div><dt>data-access-without-rules</dt><dd>A database client such as Supabase or Firebase used from the frontend with no row-level rules configured on the provider.</dd></div>
+      <div><dt>unlimited-uploads</dt><dd>Upload handlers with no size cap or type allowlist enforced on the server. An <code>accept</code> attribute on the input does not count.</dd></div>
+      <div><dt>paid-features-unchecked-on-server</dt><dd>Pro or premium features gated only by a browser flag such as localStorage. Anyone can flip it from devtools.</dd></div>
+      <div><dt>uncapped-ai-endpoint</dt><dd>Routes that call a paid AI provider with a key the server holds, with no auth and no rate limit in front.</dd></div>
+    </dl>
+  </section>
+  <section class="band">
+    <h2 class="big dark">Check a repo now</h2>
+    <p class="row"><a class="btn" href="/try">Try it</a></p>
+  </section></main>
+<footer>
+  <p>Built by <a href="https://github.com/NishantSingh00001">Nishant Singh</a> on top of <a href="https://github.com/NishantSingh00001/warden">Warden</a>.</p>
+</footer>
+</body>
+</html>

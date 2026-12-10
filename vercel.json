@@ -1,6 +1,1 @@
-{
-  "functions": {
-    "api/discord.js": { "maxDuration": 60 },
-    "api/slack.js": { "maxDuration": 60 }
-  }
-}
+{"cleanUrls":true,"functions":{"api/discord.js":{"maxDuration":60},"api/slack.js":{"maxDuration":60},"api/audit.js":{"maxDuration":60}}}

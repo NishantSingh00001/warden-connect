@@ -5,109 +5,49 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Warden Connect</title>
 <meta name="description" content="Run Warden's five security checks on a GitHub repo from Discord, Slack or Chrome.">
+<link rel="preload" href="/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
+<script src="/vendor/three.min.js" defer></script>
 <script src="/app.js" defer></script>
 </head>
 <body>
 <header class="bar">
-  <a class="wordmark" href="#top">warden-connect</a>
+  <a class="wordmark" href="/">WARDEN<span>/</span>CONNECT</a>
   <nav>
-    <a href="#checks">Checks</a>
-    <a href="#output">Output</a>
-    <a href="#install">Install</a>
+    <a href="/checks">Checks</a>
+    <a href="/try">Try it</a>
+    <a href="/install">Install</a>
     <a href="https://github.com/NishantSingh00001/warden-connect">Source</a>
   </nav>
 </header>
-
-<main id="top">
+<main>
   <section class="hero">
-    <h1>Run Warden's five security checks from Discord, Slack or Chrome.</h1>
-    <p>Point it at a public GitHub repo. It reads the files over the GitHub API and reports the file, the line and the reason for each finding. No language model is involved, so the same repo gives the same result every time.</p>
-    <pre class="cmd">/warden-audit NishantSingh00001/Private-Ledger</pre>
-    <p class="links"><a class="btn" href="#install">Install</a> <a href="https://github.com/NishantSingh00001/warden">Read the Warden CLI source</a></p>
-  </section>
-
-  <section class="exploded" id="checks" aria-label="The five checks">
-    <div class="sticky">
-      <div class="head">
-        <h2>A repo, pulled apart by check</h2>
-        <p>Scroll to separate the layers. Each one is a file that trips a different check.</p>
-      </div>
-      <div class="stage">
-        <div class="stack" id="stack">
-          <div class="layer" data-i="0">
-            <div class="file">src/config.js</div>
-<pre>const API_URL = "/api";
-const API_KEY = "sk-xxxxxxxx";
-export { API_URL, API_KEY };</pre>
-            <div class="label"><b>secrets-in-frontend-code</b><span>src/config.js:2</span></div>
-          </div>
-          <div class="layer" data-i="1">
-            <div class="file">src/db.js</div>
-<pre>const db = createClient(URL, KEY);
-const rows = await db.from("orders")
-  .select("*");</pre>
-            <div class="label"><b>data-access-without-rules</b><span>src/db.js:2</span></div>
-          </div>
-          <div class="layer" data-i="2">
-            <div class="file">server/upload.js</div>
-<pre>app.post("/upload",
-  upload.any(),
-  (req, res) => save(req.files));</pre>
-            <div class="label"><b>unlimited-uploads</b><span>server/upload.js:2</span></div>
-          </div>
-          <div class="layer" data-i="3">
-            <div class="file">src/app.js</div>
-<pre>if (localStorage.getItem("pro")) {
-  unlockExport();
-}</pre>
-            <div class="label"><b>paid-features-unchecked-on-server</b><span>src/app.js:1</span></div>
-          </div>
-          <div class="layer" data-i="4">
-            <div class="file">api/chat.js</div>
-<pre>export default async (req, res) => {
-  const out = await llm.create(req.body);
-  res.json(out);
-};</pre>
-            <div class="label"><b>uncapped-ai-endpoint</b><span>api/chat.js:2</span></div>
-          </div>
-        </div>
+    <h1>Catch the five mistakes before you ship.</h1>
+    <div class="hero-foot">
+      <p>Point Warden at a public GitHub repo from Discord, Slack or Chrome. It reads the files over the GitHub API and reports the file, the line and the reason for each finding. No language model is involved, so the same repo gives the same result every time.</p>
+      <div class="act">
+        <pre class="cmd">/warden-audit NishantSingh00001/Private-Ledger</pre>
+        <p class="row"><a class="btn" href="/try">Try it on a repo</a><a class="btn alt" href="/install">Install</a></p>
       </div>
     </div>
   </section>
+  <div class="tape" aria-hidden="true"></div>
 
-  <section class="checks">
-    <h2>What each check looks for</h2>
-    <dl>
-      <div><dt>secrets-in-frontend-code</dt><dd>API keys and tokens in source that ships to the browser.</dd></div>
-      <div><dt>data-access-without-rules</dt><dd>A database client used from the frontend with no row-level rules behind it.</dd></div>
-      <div><dt>unlimited-uploads</dt><dd>Upload handlers with no size cap or type allowlist on the server.</dd></div>
-      <div><dt>paid-features-unchecked-on-server</dt><dd>Pro features gated only by a browser flag such as localStorage.</dd></div>
-      <div><dt>uncapped-ai-endpoint</dt><dd>Routes that call a paid AI provider with no auth or rate limit.</dd></div>
-    </dl>
+  <section class="exploded" id="stage" aria-label="The five checks">
+    <div class="sticky">
+      <h2 class="big">One repo,<br>five ways<br>it breaks</h2>
+      <canvas id="gl"></canvas>
+      <svg class="leaders" id="leaders" aria-hidden="true"></svg>
+      <div class="labels" id="labels"></div>
+    </div>
   </section>
 
-  <section class="output" id="output">
-    <h2>What comes back</h2>
-    <p>This is the reply from the live bot for one of my own repos. Mentions are neutralised, so a hostile repo cannot ping your server.</p>
-<pre class="term">Warden audit of NishantSingh00001/Private-Ledger@main, checked 2 files.
-1 finding(s): 1 high, 0 medium, 0 low.
+  <div class="marquee" aria-hidden="true"><div class="track"><span>secrets-in-frontend-code / data-access-without-rules / unlimited-uploads / paid-features-unchecked-on-server / uncapped-ai-endpoint / </span><span>secrets-in-frontend-code / data-access-without-rules / unlimited-uploads / paid-features-unchecked-on-server / uncapped-ai-endpoint / </span></div></div>
 
-[HIGH] paid-features-unchecked-on-server  index.html:434
-localStorage key "pl_pro" gates a paid feature in the browser only.
-Anyone can unlock it from devtools. Enforce it server-side.</pre>
-  </section>
-
-  <section class="install" id="install">
-    <h2>Install</h2>
-    <dl>
-      <div><dt>Discord</dt><dd>Add the bot to a server, then run <code>/warden-audit owner/repo</code> in any channel.</dd></div>
-      <div><dt>Slack</dt><dd>Install the app to a workspace and run the same slash command.</dd></div>
-      <div><dt>Chrome</dt><dd>Load the extension from the <code>extension</code> folder in the repository, open a GitHub repo and press the button.</dd></div>
-    </dl>
-  </section>
-</main>
-
+  <section class="band">
+    <h2 class="big dark">Run it on your own repo</h2>
+    <p class="row"><a class="btn" href="/try">Try it</a><a class="btn alt" href="/checks">See every check</a></p>
+  </section></main>
 <footer>
   <p>Built by <a href="https://github.com/NishantSingh00001">Nishant Singh</a> on top of <a href="https://github.com/NishantSingh00001/warden">Warden</a>.</p>
 </footer>
