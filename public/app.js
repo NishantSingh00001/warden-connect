@@ -337,7 +337,6 @@
         g.userData.lines.material.opacity = Math.min(1, E2 * 1.6) * 0.45;
       });
 
-      if (hero) { renderer.render(scene, camera); return; }
       const yb = parts[0].position.y - 0.9, yt = parts[4].position.y + 1.7;
       const scanY = yb + (yt - yb) * SC;
       let near = 0, nd = 9;
