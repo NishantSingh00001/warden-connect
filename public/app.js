@@ -33,13 +33,30 @@
     g.font = '400 28px "JetBrains Mono", monospace';
     file.code.forEach((line, i) => {
       const y = 120 + i * 62;
-      if (i === file.hit) { g.fillStyle = 'rgba(255,212,0,0.24)'; g.fillRect(0, y - 38, 1024, 54); }
+      if (i === file.hit) {
+        g.fillStyle = 'rgba(255,212,0,0.08)'; g.fillRect(0, y - 38, 1024, 54);
+        g.strokeStyle = 'rgba(255,212,0,0.55)'; g.setLineDash([10, 8]); g.lineWidth = 2;
+        g.strokeRect(8, y - 36, 1008, 50); g.setLineDash([]);
+      }
       g.fillStyle = '#6a6a6a'; g.fillText(String(i + 1), 32, y);
-      g.fillStyle = i === file.hit ? '#ffd400' : '#e8e8e8'; g.fillText(line, 96, y);
+      g.fillStyle = i === file.hit ? '#7a6a20' : '#e8e8e8'; g.fillText(line, 96, y);
     });
     const t = new THREE.CanvasTexture(c);
     t.anisotropy = 8;
     t.encoding = THREE.sRGBEncoding;
+    return t;
+  }
+
+  function blockTexture(file) {
+    const c = document.createElement('canvas');
+    c.width = 1024; c.height = 64;
+    const g = c.getContext('2d');
+    g.fillStyle = '#ffd400'; g.fillRect(0, 0, 1024, 64);
+    g.font = '700 30px "JetBrains Mono", monospace';
+    g.fillStyle = '#0a0a0a'; g.fillText(file.code[file.hit], 78, 42);
+    g.fillStyle = 'rgba(10,10,10,0.55)'; g.fillText(String(file.hit + 1), 28, 42);
+    const t = new THREE.CanvasTexture(c);
+    t.anisotropy = 8; t.encoding = THREE.sRGBEncoding;
     return t;
   }
 
@@ -51,6 +68,7 @@
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
 
+  scene.fog = new THREE.Fog(0x0a0a0a, 17, 36);
   scene.add(new THREE.HemisphereLight(0xffffff, 0x222226, 0.75));
   const sun = new THREE.DirectionalLight(0xffffff, 1.25);
   sun.position.set(-5, 11, 6);
@@ -71,6 +89,10 @@
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.55 }));
   floor.rotation.x = -Math.PI / 2; floor.position.y = FLOOR + 0.01; floor.receiveShadow = true;
   scene.add(floor);
+
+  const ring = new THREE.Mesh(new THREE.RingGeometry(5.3, 5.36, 96), new THREE.MeshBasicMaterial({ color: 0xffd400, transparent: true, opacity: 0.8, side: THREE.DoubleSide }));
+  ring.rotation.x = -Math.PI / 2; ring.position.y = FLOOR + 0.02;
+  scene.add(ring);
 
   const group = new THREE.Group();
   scene.add(group);
@@ -96,8 +118,18 @@
     const top = new THREE.Mesh(planeGeo, new THREE.MeshLambertMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.6 }));
     top.position.y = topY + 0.003; top.receiveShadow = true;
     m.add(top);
-    group.add(m);
-    return m;
+    const bt = blockTexture(f);
+    const yel = new THREE.MeshStandardMaterial({ color: 0xffd400, roughness: 0.35, metalness: 0.2, emissive: 0x6b5600 });
+    const bw = W - 0.3, bd = 0.24;
+    const face = new THREE.MeshLambertMaterial({ map: bt, emissive: 0xffffff, emissiveMap: bt, emissiveIntensity: 0.7 });
+    const block = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.1, bd), [yel, yel, face, yel, yel, yel]);
+    const ypx = 120 + f.hit * 62 - 11;
+    block.userData.z = (ypx / 427 - 0.5) * (D - 0.12);
+    block.castShadow = true;
+    block.position.z = block.userData.z;
+    m.add(block);
+    m.userData.block = block;
+    return (group.add(m), m);
   });
 
   const guideGeo = new THREE.BufferGeometry();
@@ -127,7 +159,7 @@
     w = canvas.clientWidth; h = canvas.clientHeight;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    camera.fov = w < 900 ? 46 : 32;
+    camera.fov = w < 900 ? 58 : 42;
     camera.updateProjectionMatrix();
   }
 
@@ -140,11 +172,12 @@
   const v = new THREE.Vector3();
   function draw() {
     ptr.sx += (ptr.x - ptr.sx) * 0.06; ptr.sy += (ptr.y - ptr.sy) * 0.06;
-    const gap = T + 0.08 + p * 0.7;
+    const gap = T + 0.08 + p * 1.0;
     slabs.forEach((m, i) => {
       const k = i - 2;
-      m.position.set(k * p * 0.3, k * gap, -k * p * 1.05);
-      m.rotation.y = k * p * 0.05;
+      m.position.set(k * p * 0.32, k * gap, -k * p * 0.9);
+      m.rotation.y = k * p * 0.17;
+      m.userData.block.position.y = topY + 0.055 + p * (0.55 + 0.08 * i);
     });
     const pos = guideGeo.attributes.position.array;
     const lo = slabs[0].position, hi = slabs[4].position;
@@ -157,11 +190,11 @@
     guides.computeLineDistances();
     guides.material.opacity = Math.min(1, p * 1.4) * 0.55;
 
-    group.rotation.y = -1.0 + s * 1.15 + ptr.sx * 0.18;
+    group.rotation.y = -1.3 + s * 1.5 + ptr.sx * 0.2;
     group.rotation.x = ptr.sy * 0.05;
     group.position.x = w < 900 ? 0 : 0.5;
-    camera.position.set(0, 7.2, 14.2 + (w < 900 ? 5 : 0));
-    camera.lookAt(0, -0.9, 0);
+    camera.position.set(0, 5.6 + p * 2.6, 12.6 + (w < 900 ? 5 : 0));
+    camera.lookAt(0, -0.6, 0);
     renderer.render(scene, camera);
     group.updateMatrixWorld(true);
     labels.forEach((l, i) => {
@@ -188,7 +221,7 @@
   const ready = document.fonts && document.fonts.load
     ? Promise.all([document.fonts.load('700 26px "JetBrains Mono"'), document.fonts.load('400 28px "JetBrains Mono"')]) : Promise.resolve();
   ready.catch(() => {}).then(() => {
-    slabs.forEach((m, i) => { const mat = m.children[0].material; mat.map.dispose(); const t = texture(FILES[i]); mat.map = t; mat.emissiveMap = t; mat.needsUpdate = true; });
+    slabs.forEach((m, i) => { const mat = m.children[0].material; mat.map.dispose(); const t = texture(FILES[i]); mat.map = t; mat.emissiveMap = t; mat.needsUpdate = true; const bm = m.userData.block.material[2]; bm.map.dispose(); const b = blockTexture(FILES[i]); bm.map = b; bm.emissiveMap = b; bm.needsUpdate = true; });
   });
   loop();
 })();
