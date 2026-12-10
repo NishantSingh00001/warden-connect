@@ -359,9 +359,9 @@
       group.rotation.x = ptr.sy * 0.05;
       group.position.x = 0;
       key.position.set(-6 + Math.sin(S * 5) * 4, 12, 7);
-      const dist = (w < 900 ? 22 : 17.4) - E1 * 0.6 - focus * 2.8;
-      camera.position.set(Math.sin(t * 0.0003) * 0.25, 3.1 + E1 * 3.2 - focus * 2.1, dist);
-      camera.lookAt(0, -0.9 + focus * (scanY * 0.45 + 0.9), 0);
+      const dist = (w < 900 ? 27 : 21) - focus * 1.2;
+      camera.position.set(Math.sin(t * 0.0003) * 0.25, 3 + E1 * 2.4 - focus * 1.4, dist);
+      camera.lookAt(0, -0.2 + focus * (scanY * 0.3 + 0.2), 0);
       renderer.render(scene, camera);
 
       camera.updateMatrixWorld();
