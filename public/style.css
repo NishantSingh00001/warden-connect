@@ -31,11 +31,11 @@ section,.bar,footer{padding-left:max(20px,calc((100vw - 1040px)/2));padding-righ
   transform:rotateX(calc(62deg - var(--p)*14deg)) rotateZ(calc(-34deg + var(--p)*10deg)) translateX(calc(var(--p) * -150px))}
 .layer{position:absolute;inset:0;background:var(--surface);border:1px solid #363a41;border-radius:8px;overflow:visible;
   box-shadow:0 24px 40px rgba(0,0,0,.55);
-  transform:translateZ(calc((var(--i) - 2)*(8px + var(--p)*150px)))}
+  transform:translateZ(calc((var(--i) - 2)*(8px + var(--p)*115px)))}
 .layer[data-i="0"]{--i:0}.layer[data-i="1"]{--i:1}.layer[data-i="2"]{--i:2}.layer[data-i="3"]{--i:3}.layer[data-i="4"]{--i:4}
 .file{padding:7px 14px;border-bottom:1px solid var(--line);font:12px ui-monospace,Menlo,monospace;color:var(--mute)}
 .layer pre{padding:8px 14px;font-size:12px;line-height:1.5;color:#c9ccd0;white-space:pre}
-.label{position:absolute;left:calc(100% + 90px);top:30px;white-space:nowrap;display:grid;gap:2px;font:12.5px ui-monospace,Menlo,monospace;
+.label{position:absolute;left:calc(100% + 90px);top:30px;white-space:nowrap;display:grid;gap:2px;font:13.5px ui-monospace,Menlo,monospace;
   opacity:calc(var(--p)*1.5 - .4);
   transform:rotateZ(calc(34deg - var(--p)*10deg)) rotateX(calc(-62deg + var(--p)*14deg));transform-origin:left center}
 .label b{color:var(--hit);font-weight:600}
