@@ -7,6 +7,8 @@
 <meta name="description" content="Run Warden's five security checks on a GitHub repo from Discord, Slack or Chrome.">
 <link rel="preload" href="/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
+<script src="/vendor/three.min.js" defer></script>
+<script src="/app.js" defer></script>
 
 </head>
 <body>
@@ -21,6 +23,7 @@
 </header>
 <main>
   <section class="pagehead">
+    <canvas class="stack" data-stack aria-hidden="true"></canvas>
     <h1 class="mid">Install</h1>
     <p>Pick where your team already works. All three call the same checks.</p>
   </section>

@@ -1,11 +1,7 @@
 (() => {
-  const section = document.getElementById('stage');
-  const canvas = document.getElementById('gl');
-  if (!section || !canvas || !window.THREE) return;
   const THREE = window.THREE;
+  if (!THREE) return;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const labelsEl = document.getElementById('labels');
-  const leaders = document.getElementById('leaders');
   const SVGNS = 'http://www.w3.org/2000/svg';
 
   const INFO = [
@@ -22,7 +18,10 @@
   const smooth = (t) => t * t * (3 - 2 * t);
   const backOut = (t) => { const c = 1.05, x = t - 1; return 1 + (c + 1) * x * x * x + c * x * x; };
 
-  function start() {
+  function start(canvas, hero) {
+    const section = hero ? canvas : document.getElementById('stage');
+    const labelsEl = document.getElementById('labels');
+    const leaders = document.getElementById('leaders');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
     let pr = Math.min(devicePixelRatio, 1.5);
     renderer.setPixelRatio(pr);
@@ -274,7 +273,7 @@
     const catcher = new THREE.Mesh(new THREE.PlaneGeometry(26, 26).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.5 }));
     catcher.position.y = FLOOR + 0.1; catcher.receiveShadow = true; scene.add(catcher);
 
-    const labels = INFO.map((f) => {
+    const labels = hero ? [] : INFO.map((f) => {
       const el = document.createElement('div'); el.className = 'label';
       const b = document.createElement('div'); b.textContent = f.check;
       const s = document.createElement('span'); s.textContent = f.at;
@@ -295,10 +294,11 @@
     function resize() {
       w = canvas.clientWidth; h = canvas.clientHeight;
       renderer.setSize(w, h, false);
-      camera.aspect = w / h; camera.fov = w < 900 ? 52 : 36;
+      camera.aspect = w / h; camera.fov = hero ? 36 : w < 900 ? 52 : 36;
       camera.updateProjectionMatrix();
     }
     function scroll() {
+      if (hero) return;
       const r = section.getBoundingClientRect();
       S = clamp(-r.top / (r.height - innerHeight));
     }
@@ -307,10 +307,10 @@
       if (!drag.on) { drag.yaw += drag.vel; drag.vel *= 0.94; }
       ptr.sx += (ptr.x - ptr.sx) * 0.05; ptr.sy += (ptr.y - ptr.sy) * 0.05;
 
-      const E1 = still ? 1 : smooth(range(S, 0.07, 0.34)) * (1 - smooth(range(S, 0.9, 1)));
-      const E2 = still ? 1 : smooth(range(S, 0.28, 0.52)) * (1 - smooth(range(S, 0.86, 0.95)));
-      const focus = still ? 0 : smooth(range(S, 0.5, 0.58)) * (1 - smooth(range(S, 0.85, 0.9)));
-      const SC = still ? 1 : smooth(range(S, 0.52, 0.84));
+      const E1 = hero ? 0 : still ? 1 : smooth(range(S, 0.07, 0.34)) * (1 - smooth(range(S, 0.9, 1)));
+      const E2 = hero ? 0 : still ? 1 : smooth(range(S, 0.28, 0.52)) * (1 - smooth(range(S, 0.86, 0.95)));
+      const focus = hero ? 0 : still ? 0 : smooth(range(S, 0.5, 0.58)) * (1 - smooth(range(S, 0.85, 0.9)));
+      const SC = hero ? 1 : still ? 1 : smooth(range(S, 0.52, 0.84));
 
       ray.setFromCamera(ndc, camera);
       const hit = E1 > 0.3 ? ray.intersectObjects(proxies, false)[0] : null;
@@ -337,6 +337,7 @@
         g.userData.lines.material.opacity = Math.min(1, E2 * 1.6) * 0.45;
       });
 
+      if (hero) { renderer.render(scene, camera); return; }
       const yb = parts[0].position.y - 0.9, yt = parts[4].position.y + 1.7;
       const scanY = yb + (yt - yb) * SC;
       let near = 0, nd = 9;
@@ -355,13 +356,13 @@
       axis.geometry.attributes.position.needsUpdate = true;
       axis.material.opacity = Math.min(1, E1 * 1.5) * 0.35;
 
-      group.rotation.y = -0.85 + S * 2.4 + ptr.sx * 0.22 + drag.yaw;
+      group.rotation.y = hero ? (still ? -0.6 : t * 0.0003) + ptr.sx * 0.5 + drag.yaw : -0.85 + S * 2.4 + ptr.sx * 0.22 + drag.yaw;
       group.rotation.x = ptr.sy * 0.05;
       group.position.x = 0;
       key.position.set(-6 + Math.sin(S * 5) * 4, 12, 7);
-      const dist = (w < 900 ? 27 : 21) - focus * 1.2;
-      camera.position.set(Math.sin(t * 0.0003) * 0.25, 3 + E1 * 2.4 - focus * 1.4, dist);
-      camera.lookAt(0, -0.2 + focus * (scanY * 0.3 + 0.2), 0);
+      const dist = hero ? (w < 700 ? 19 : 15.5) : (w < 900 ? 27 : 21) - focus * 1.2;
+      camera.position.set(Math.sin(t * 0.0003) * 0.25, hero ? 3.4 : 3 + E1 * 2.4 - focus * 1.4, dist);
+      camera.lookAt(0, hero ? -1.5 : -0.2 + focus * (scanY * 0.3 + 0.2), 0);
       renderer.render(scene, camera);
 
       camera.updateMatrixWorld();
@@ -416,5 +417,9 @@
   const fonts = document.fonts && document.fonts.load
     ? Promise.race([Promise.all([document.fonts.load('700 44px "JetBrains Mono"'), document.fonts.load('500 18px "JetBrains Mono"')]), new Promise((r) => setTimeout(r, 1800))])
     : Promise.resolve();
-  fonts.catch(() => {}).then(start);
+  fonts.catch(() => {}).then(() => {
+    document.querySelectorAll('canvas[data-stack]').forEach((c) => start(c, true));
+    const g = document.getElementById('gl');
+    if (g) start(g, false);
+  });
 })();
