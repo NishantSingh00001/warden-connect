@@ -26,7 +26,7 @@ h1{font-size:clamp(46px,10.4vw,168px);line-height:.9;letter-spacing:-.035em;font
 .btn:hover{background:var(--y);color:var(--k)}
 .tape{height:28px;background:repeating-linear-gradient(-45deg,var(--k) 0 14px,var(--y) 14px 28px)}
 
-.exploded{height:420vh;position:relative;background:var(--k);padding:0}
+.exploded{height:650vh;position:relative;background:var(--k);padding:0}
 .sticky{position:sticky;top:56px;height:calc(100vh - 56px);overflow:hidden}
 .big{font-size:clamp(38px,8.4vw,132px);line-height:.92;letter-spacing:-.03em;font-weight:900;font-stretch:118%;text-transform:uppercase}
 .sticky .big{position:absolute;left:var(--pad);top:5vh;color:var(--w);z-index:4;pointer-events:none;font-size:clamp(30px,4.2vw,68px)}
