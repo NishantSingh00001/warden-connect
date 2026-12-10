@@ -135,10 +135,10 @@
   scene.add(group);
 
   // Turntable
-  const FLOOR = -4.5;
-  const disc = mesh(cyl(4.6, 4.7, 0.16, 128), graphite, 0, FLOOR, 0);
+  const FLOOR = -4.1;
+  const disc = mesh(cyl(3.7, 3.8, 0.16, 128), graphite, 0, FLOOR, 0);
   scene.add(disc);
-  scene.add(mesh(tor(4.62, 0.035), accents[0], 0, FLOOR + 0.09, 0));
+  scene.add(mesh(tor(3.72, 0.035), accents[0], 0, FLOOR + 0.09, 0));
   const shadowCatcher = new THREE.Mesh(new THREE.PlaneGeometry(30, 30).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.5 }));
   shadowCatcher.position.y = FLOOR + 0.095; shadowCatcher.receiveShadow = true;
   scene.add(shadowCatcher);
@@ -206,9 +206,9 @@
     group.rotation.y = -0.85 + S * 1.9 + ptr.sx * 0.25 + drag.yaw;
     group.rotation.x = ptr.sy * 0.05;
     group.position.x = w < 900 ? 0 : 1.25;
-    const dist = (w < 900 ? 19 : 13.4) - P * 0.8;
+    const dist = (w < 900 ? 21 : 16.2) - P * 0.8;
     camera.position.set(0, 3.2 + P * 3.2, dist);
-    camera.lookAt(0, -0.35, 0);
+    camera.lookAt(0, -0.9, 0);
     renderer.render(scene, camera);
 
     camera.updateMatrixWorld();
