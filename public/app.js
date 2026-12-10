@@ -359,7 +359,7 @@
       group.rotation.x = ptr.sy * 0.05;
       group.position.x = 0;
       key.position.set(-6 + Math.sin(S * 5) * 4, 12, 7);
-      const dist = hero ? (w < 700 ? 20 : 16.5) : (w < 900 ? 27 : 21) - focus * 1.2;
+      const dist = hero ? (w < 700 ? 20 : 16.5) : (w < 900 ? 23 : 21) - focus * 1.2;
       camera.position.set(Math.sin(t * 0.0003) * 0.25, hero ? 3.4 : 3 + E1 * 2.4 - focus * 1.4, dist);
       camera.lookAt(0, hero ? -2.4 : -0.2 + focus * (scanY * 0.3 + 0.2), 0);
       renderer.render(scene, camera);

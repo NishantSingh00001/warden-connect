@@ -114,8 +114,8 @@ footer{background:var(--k);padding-top:28px;padding-bottom:40px;font-size:14px;c
 .label .d{display:none;white-space:normal;width:250px;margin-top:4px;color:#e8e8e8;font:500 13px/1.4 Archivo,system-ui,sans-serif}
 .label.on{z-index:5}.label.on b{color:#fff}.label.on .d{display:block}
 
-.hero,.pagehead{position:relative;overflow:hidden}
-.hero>*:not(canvas),.pagehead>*:not(canvas){position:relative;z-index:2}
+.hero,.pagehead,.band{position:relative;overflow:hidden}
+.hero>*:not(canvas),.pagehead>*:not(canvas),.band>*:not(canvas){position:relative;z-index:2}
 canvas.stack{position:absolute;right:0;top:0;width:52%;height:100%;z-index:1;touch-action:pan-y;display:block}
 .hero h1{font-size:clamp(46px,7.6vw,128px);max-width:9ch}
 .pagehead .mid{font-size:clamp(46px,7vw,120px);max-width:8ch}
@@ -141,3 +141,6 @@ canvas.stack{position:absolute;right:0;top:0;width:52%;height:100%;z-index:1;tou
   .sticky .big{font-size:clamp(26px,8vw,44px);top:3vh}
   .cmd{font-size:12px}
 }
+
+.band .big.dark{max-width:9ch}
+@media (max-width:900px){.band canvas.stack{height:260px;order:3}.band .big.dark{max-width:none;font-size:clamp(34px,11vw,64px)}}
