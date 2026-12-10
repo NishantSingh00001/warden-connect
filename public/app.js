@@ -23,16 +23,16 @@
 
   function texture(file) {
     const c = document.createElement('canvas');
-    c.width = 1024; c.height = 600;
+    c.width = 1024; c.height = 427;
     const g = c.getContext('2d');
-    g.fillStyle = '#111'; g.fillRect(0, 0, 1024, 600);
-    g.fillStyle = '#1c1c1c'; g.fillRect(0, 0, 1024, 64);
+    g.fillStyle = '#111'; g.fillRect(0, 0, 1024, 427);
+    g.fillStyle = '#1c1c1c'; g.fillRect(0, 0, 1024, 60);
     g.font = '700 26px "JetBrains Mono", monospace';
-    g.fillStyle = '#ffd400'; g.fillText(file.name, 32, 42);
-    g.font = '400 30px "JetBrains Mono", monospace';
+    g.fillStyle = '#ffd400'; g.fillText(file.name, 32, 40);
+    g.font = '400 28px "JetBrains Mono", monospace';
     file.code.forEach((line, i) => {
-      const y = 130 + i * 66;
-      if (i === file.hit) { g.fillStyle = 'rgba(255,212,0,0.22)'; g.fillRect(0, y - 40, 1024, 58); }
+      const y = 120 + i * 62;
+      if (i === file.hit) { g.fillStyle = 'rgba(255,212,0,0.22)'; g.fillRect(0, y - 38, 1024, 54); }
       g.fillStyle = '#6a6a6a'; g.fillText(String(i + 1), 32, y);
       g.fillStyle = i === file.hit ? '#ffd400' : '#e4e4e4'; g.fillText(line, 96, y);
     });
@@ -51,7 +51,7 @@
   const side = new THREE.MeshBasicMaterial({ color: 0x1d1d1d });
   const slabs = FILES.map((f) => {
     const top = new THREE.MeshBasicMaterial({ map: texture(f) });
-    const m = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.14, 2.8), [side, side, top, side, side, side]);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.14, 2.0), [side, side, top, side, side, side]);
     const edges = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: 0xffd400 }));
     m.add(edges);
     group.add(m);
@@ -90,11 +90,11 @@
   const v = new THREE.Vector3();
   function draw() {
     p = progress();
-    const gap = 0.16 + p * 0.74;
-    slabs.forEach((m, i) => { m.position.y = (i - 2) * gap; });
+    const gap = 0.16 + p * 0.8;
+    slabs.forEach((m, i) => { m.position.set(0, (i - 2) * gap, -(i - 2) * p * 1.05); });
     group.rotation.y = -0.62 + p * 0.3;
-    group.position.x = w < 900 ? 0 : 1.0;
-    camera.position.set(0, 7.2, 8.6 + (w < 900 ? 4 : 0));
+    group.position.x = w < 900 ? 0 : 0.5;
+    camera.position.set(0, 9.2, 12.4 + (w < 900 ? 5 : 0));
     camera.lookAt(0, 0, 0);
     renderer.render(scene, camera);
     group.updateMatrixWorld(true);
@@ -105,7 +105,7 @@
       l.line.setAttribute('x1', x); l.line.setAttribute('y1', y);
       l.line.setAttribute('x2', x + 70 * o); l.line.setAttribute('y2', y);
       l.line.style.opacity = o;
-      l.el.style.left = (x + 80) + 'px'; l.el.style.top = y + 'px'; l.el.style.opacity = o;
+      l.el.style.left = (x + 76) + 'px'; l.el.style.top = y + 'px'; l.el.style.opacity = o;
     });
   }
 
