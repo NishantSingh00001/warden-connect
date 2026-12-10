@@ -33,6 +33,7 @@ h1{font-size:clamp(46px,10.4vw,168px);line-height:.9;letter-spacing:-.035em;font
 #gl{position:absolute;inset:0;width:100%;height:100%;z-index:1;display:block}
 .leaders{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
 .leaders line{stroke:var(--y);stroke-width:1.5}
+.leaders circle{fill:var(--y)}
 .labels{position:absolute;inset:0;z-index:3;pointer-events:none}
 .label{position:absolute;white-space:nowrap;font:700 14px "JetBrains Mono",monospace;color:var(--y);transform:translateY(-50%);display:grid;gap:2px}
 .label span{color:var(--g);font-weight:400;font-size:12.5px}

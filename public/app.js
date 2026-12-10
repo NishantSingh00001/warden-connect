@@ -7,139 +7,143 @@
   const labelsEl = document.getElementById('labels');
   const leaders = document.getElementById('leaders');
   const SVGNS = 'http://www.w3.org/2000/svg';
-  const W = 4.8, D = 2.0, T = 0.3;
 
-  const FILES = [
-    { name: 'src/config.js', check: 'secrets-in-frontend-code', desc: 'API keys and tokens in code that ships to the browser.', at: 'src/config.js:2', hit: 1,
-      code: ['const API_URL = "/api";', 'const API_KEY = "sk-xxxxxxxx";', 'export { API_URL, API_KEY };'] },
-    { name: 'src/db.js', check: 'data-access-without-rules', desc: 'A database client used from the frontend with no row-level rules.', at: 'src/db.js:2', hit: 1,
-      code: ['const db = createClient(URL, KEY);', 'const rows = await db.from("orders")', '  .select("*");'] },
-    { name: 'server/upload.js', check: 'unlimited-uploads', desc: 'Upload handler with no size cap or type allowlist on the server.', at: 'server/upload.js:2', hit: 1,
-      code: ['app.post("/upload",', '  upload.any(),', '  (req, res) => save(req.files));'] },
-    { name: 'src/app.js', check: 'paid-features-unchecked-on-server', desc: 'A pro feature gated only by a browser flag anyone can flip.', at: 'src/app.js:1', hit: 0,
-      code: ['if (localStorage.getItem("pro")) {', '  unlockExport();', '}'] },
-    { name: 'api/chat.js', check: 'uncapped-ai-endpoint', desc: 'A paid AI route with no auth and no rate limit in front.', at: 'api/chat.js:2', hit: 1,
-      code: ['export default async (req, res) => {', '  const out = await llm.create(req.body);', '  res.json(out);', '};'] }
+  const INFO = [
+    { check: 'secrets-in-frontend-code', at: 'src/config.js:2', desc: 'API keys and tokens in code that ships to the browser.' },
+    { check: 'data-access-without-rules', at: 'src/db.js:2', desc: 'A database client used from the frontend with no row-level rules.' },
+    { check: 'unlimited-uploads', at: 'server/upload.js:2', desc: 'Upload handler with no size cap or type allowlist on the server.' },
+    { check: 'paid-features-unchecked-on-server', at: 'src/app.js:1', desc: 'A pro feature gated only by a browser flag anyone can flip.' },
+    { check: 'uncapped-ai-endpoint', at: 'api/chat.js:2', desc: 'A paid AI route with no auth and no rate limit in front.' }
   ];
-
-  function texture(file) {
-    const c = document.createElement('canvas');
-    c.width = 1024; c.height = 427;
-    const g = c.getContext('2d');
-    g.fillStyle = '#131314'; g.fillRect(0, 0, 1024, 427);
-    g.fillStyle = '#232326'; g.fillRect(0, 0, 1024, 60);
-    g.font = '700 26px "JetBrains Mono", monospace';
-    g.fillStyle = '#ffd400'; g.fillText(file.name, 32, 40);
-    g.font = '400 28px "JetBrains Mono", monospace';
-    file.code.forEach((line, i) => {
-      const y = 120 + i * 62;
-      if (i === file.hit) {
-        g.fillStyle = 'rgba(255,212,0,0.08)'; g.fillRect(0, y - 38, 1024, 54);
-        g.strokeStyle = 'rgba(255,212,0,0.55)'; g.setLineDash([10, 8]); g.lineWidth = 2;
-        g.strokeRect(8, y - 36, 1008, 50); g.setLineDash([]);
-      }
-      g.fillStyle = '#6a6a6a'; g.fillText(String(i + 1), 32, y);
-      g.fillStyle = i === file.hit ? '#7a6a20' : '#e8e8e8'; g.fillText(line, 96, y);
-    });
-    const t = new THREE.CanvasTexture(c);
-    t.anisotropy = 8;
-    t.encoding = THREE.sRGBEncoding;
-    return t;
-  }
-
-  function blockTexture(file) {
-    const c = document.createElement('canvas');
-    c.width = 1024; c.height = 64;
-    const g = c.getContext('2d');
-    g.fillStyle = '#ffd400'; g.fillRect(0, 0, 1024, 64);
-    g.font = '700 30px "JetBrains Mono", monospace';
-    g.fillStyle = '#0a0a0a'; g.fillText(file.code[file.hit], 78, 42);
-    g.fillStyle = 'rgba(10,10,10,0.55)'; g.fillText(String(file.hit + 1), 28, 42);
-    const t = new THREE.CanvasTexture(c);
-    t.anisotropy = 8; t.encoding = THREE.sRGBEncoding;
-    return t;
-  }
+  const HEIGHT = [0.74, 0.82, 1.2, 0.82, 1.1];
+  const EXTRA = 0.62;
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
 
-  scene.fog = new THREE.Fog(0x0a0a0a, 17, 36);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x222226, 0.75));
-  const sun = new THREE.DirectionalLight(0xffffff, 1.25);
-  sun.position.set(-5, 11, 6);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 34 });
-  sun.shadow.bias = -0.0006;
-  sun.shadow.radius = 4;
-  scene.add(sun);
-  const rim = new THREE.PointLight(0xffd400, 1.3, 26);
-  rim.position.set(7, 1.5, -4);
-  scene.add(rim);
+  // Studio environment: soft boxes reflected by the metal parts.
+  (function env() {
+    const sc = new THREE.Scene();
+    sc.add(new THREE.Mesh(new THREE.SphereGeometry(40, 32, 16), new THREE.MeshBasicMaterial({ color: 0x0b0b0c, side: THREE.BackSide })));
+    const panel = (w, h, pos, col, k) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(k), side: THREE.DoubleSide }));
+      m.position.set(pos[0], pos[1], pos[2]); m.lookAt(0, 0, 0); sc.add(m);
+    };
+    panel(18, 10, [0, 20, 6], 0xffffff, 5);
+    panel(4, 22, [-22, 2, 6], 0xffffff, 3);
+    panel(4, 22, [22, 2, -6], 0xffd400, 3.5);
+    panel(14, 3, [0, -6, 22], 0xffffff, 1.5);
+    panel(20, 6, [0, 6, -24], 0xffffff, 1.2);
+    const pm = new THREE.PMREMGenerator(renderer);
+    scene.environment = pm.fromScene(sc, 0.02).texture;
+    pm.dispose();
+  })();
 
-  const FLOOR = -3.3;
-  const grid = new THREE.GridHelper(40, 40, 0x3a3a3a, 0x1c1c1c);
-  grid.position.y = FLOOR;
-  scene.add(grid);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.55 }));
-  floor.rotation.x = -Math.PI / 2; floor.position.y = FLOOR + 0.01; floor.receiveShadow = true;
-  scene.add(floor);
+  const key = new THREE.DirectionalLight(0xffffff, 1.8);
+  key.position.set(-6, 12, 7);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  Object.assign(key.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 34 });
+  key.shadow.bias = -0.0005; key.shadow.radius = 5;
+  scene.add(key);
 
-  const ring = new THREE.Mesh(new THREE.RingGeometry(3.9, 3.95, 96), new THREE.MeshBasicMaterial({ color: 0xffd400, transparent: true, opacity: 0.8, side: THREE.DoubleSide }));
-  ring.rotation.x = -Math.PI / 2; ring.position.y = FLOOR + 0.02;
-  scene.add(ring);
+  const graphite = new THREE.MeshStandardMaterial({ color: 0x25252a, metalness: 0.9, roughness: 0.34 });
+  const steel = new THREE.MeshStandardMaterial({ color: 0xc4c7cd, metalness: 1, roughness: 0.22 });
+  const black = new THREE.MeshStandardMaterial({ color: 0x0c0c0d, metalness: 0.3, roughness: 0.6 });
+  const accents = INFO.map(() => new THREE.MeshStandardMaterial({ color: 0xffd400, emissive: 0xffa800, emissiveIntensity: 0.55, metalness: 0.1, roughness: 0.38 }));
+
+  const mesh = (geo, mat, x = 0, y = 0, z = 0, parent) => {
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true;
+    if (parent) parent.add(m);
+    return m;
+  };
+  const cyl = (rt, rb, h, seg = 72) => new THREE.CylinderGeometry(rt, rb, h, seg);
+  const tor = (R, r) => new THREE.TorusGeometry(R, r, 20, 110).rotateX(Math.PI / 2);
+
+  const builders = [
+    function vault(g, a) {
+      mesh(cyl(1.35, 1.4, 0.14), black, 0, -0.31, 0, g);
+      mesh(cyl(1.55, 1.55, 0.5), graphite, 0, 0, 0, g);
+      mesh(tor(1.5, 0.07), steel, 0, 0.25, 0, g);
+      mesh(cyl(1.2, 1.2, 0.06), steel, 0, 0.27, 0, g);
+      mesh(cyl(0.34, 0.34, 0.1, 48), a, 0, 0.32, 0, g);
+      mesh(new THREE.BoxGeometry(0.1, 0.06, 0.38), black, 0, 0.38, 0, g);
+      for (let i = 0; i < 8; i++) {
+        const t = (i / 8) * Math.PI * 2;
+        mesh(cyl(0.085, 0.085, 0.12, 6), steel, Math.cos(t) * 1.36, 0.3, Math.sin(t) * 1.36, g);
+      }
+    },
+    function database(g, a) {
+      [-0.3, 0, 0.3].forEach((y) => {
+        mesh(cyl(1.35, 1.35, 0.22), graphite, 0, y, 0, g);
+        mesh(tor(1.35, 0.045), steel, 0, y + 0.11, 0, g);
+      });
+      [-0.15, 0.15].forEach((y) => mesh(tor(1.36, 0.05), a, 0, y, 0, g));
+    },
+    function funnel(g, a) {
+      const pts = [[1.5, 0.52], [0.52, -0.42], [0.52, -0.62], [0.42, -0.62], [0.42, -0.4], [1.42, 0.52]].map((p) => new THREE.Vector2(p[0], p[1]));
+      const m = mesh(new THREE.LatheGeometry(pts, 96), new THREE.MeshStandardMaterial({ color: 0x9fa3aa, metalness: 1, roughness: 0.3, side: THREE.DoubleSide }), 0, 0, 0, g);
+      mesh(tor(1.46, 0.055), steel, 0, 0.52, 0, g);
+      const f = mesh(new THREE.BoxGeometry(0.95, 0.05, 1.1), a, 0.1, 0.42, 0, g);
+      f.rotation.set(0.15, 0.4, 0.28);
+      return m;
+    },
+    function gate(g, a) {
+      mesh(tor(1.2, 0.22), graphite, 0, 0, 0, g);
+      mesh(cyl(0.34, 0.34, 0.42, 48), steel, 0, 0, 0, g);
+      for (let i = 0; i < 3; i++) {
+        const arm = new THREE.Group(); arm.rotation.y = (i / 3) * Math.PI * 2; g.add(arm);
+        mesh(new THREE.BoxGeometry(0.85, 0.14, 0.14), steel, 0.62, 0, 0, arm);
+      }
+      mesh(new THREE.BoxGeometry(0.07, 0.86, 0.62), a, 1.2, 0, 0, g);
+    },
+    function turbine(g, a) {
+      mesh(cyl(1.45, 1.45, 0.18), graphite, 0, -0.2, 0, g);
+      mesh(tor(1.45, 0.075), steel, 0, -0.2, 0, g);
+      mesh(new THREE.SphereGeometry(0.72, 56, 28, 0, Math.PI * 2, 0, Math.PI / 2), steel, 0, -0.1, 0, g);
+      for (let i = 0; i < 14; i++) {
+        const t = (i / 14) * Math.PI * 2;
+        const fin = new THREE.Group(); fin.position.set(Math.cos(t) * 1.06, -0.08, Math.sin(t) * 1.06); fin.rotation.y = -t; g.add(fin);
+        const b = mesh(new THREE.BoxGeometry(0.62, 0.04, 0.3), graphite, 0, 0, 0, fin); b.rotation.x = 0.5;
+      }
+      mesh(new THREE.SphereGeometry(0.24, 40, 24), a, 0, 0.68, 0, g);
+    }
+  ];
+
+  const parts = builders.map((build, i) => {
+    const g = new THREE.Group();
+    build(g, accents[i]);
+    return g;
+  });
+  const rest = [];
+  parts.forEach((g, i) => {
+    rest[i] = i === 0 ? HEIGHT[0] / 2 : rest[i - 1] + HEIGHT[i - 1] / 2 + HEIGHT[i] / 2 + 0.05;
+  });
+  const mid = (rest[4] + rest[0]) / 2;
+  rest.forEach((_, i) => { rest[i] -= mid; });
 
   const group = new THREE.Group();
+  parts.forEach((g) => group.add(g));
   scene.add(group);
 
-  const shape = new THREE.Shape();
-  const r = 0.14, hw = W / 2, hd = D / 2;
-  shape.moveTo(-hw + r, -hd); shape.lineTo(hw - r, -hd); shape.quadraticCurveTo(hw, -hd, hw, -hd + r);
-  shape.lineTo(hw, hd - r); shape.quadraticCurveTo(hw, hd, hw - r, hd); shape.lineTo(-hw + r, hd);
-  shape.quadraticCurveTo(-hw, hd, -hw, hd - r); shape.lineTo(-hw, -hd + r); shape.quadraticCurveTo(-hw, -hd, -hw + r, -hd);
-  const bodyGeo = new THREE.ExtrudeGeometry(shape, { depth: T, bevelEnabled: true, bevelThickness: 0.035, bevelSize: 0.035, bevelSegments: 3, curveSegments: 10 });
-  bodyGeo.rotateX(-Math.PI / 2);
-  bodyGeo.center();
-  bodyGeo.computeBoundingBox();
-  const topY = bodyGeo.boundingBox.max.y;
-  const bodyMat = new THREE.MeshStandardMaterial({ color: 0x17171a, roughness: 0.42, metalness: 0.6 });
-  const planeGeo = new THREE.PlaneGeometry(W - 0.12, D - 0.12);
-  planeGeo.rotateX(-Math.PI / 2);
+  // Turntable
+  const FLOOR = -4.5;
+  const disc = mesh(cyl(4.6, 4.7, 0.16, 128), graphite, 0, FLOOR, 0);
+  scene.add(disc);
+  scene.add(mesh(tor(4.62, 0.035), accents[0], 0, FLOOR + 0.09, 0));
+  const shadowCatcher = new THREE.Mesh(new THREE.PlaneGeometry(30, 30).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.5 }));
+  shadowCatcher.position.y = FLOOR + 0.095; shadowCatcher.receiveShadow = true;
+  scene.add(shadowCatcher);
 
-  const slabs = FILES.map((f) => {
-    const m = new THREE.Mesh(bodyGeo, bodyMat);
-    m.castShadow = true; m.receiveShadow = true;
-    const t = texture(f);
-    const top = new THREE.Mesh(planeGeo, new THREE.MeshLambertMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.6 }));
-    top.position.y = topY + 0.003; top.receiveShadow = true;
-    m.add(top);
-    const bt = blockTexture(f);
-    const yel = new THREE.MeshStandardMaterial({ color: 0xffd400, roughness: 0.35, metalness: 0.2, emissive: 0x6b5600 });
-    const bw = W - 0.3, bd = 0.24;
-    const face = new THREE.MeshLambertMaterial({ map: bt, emissive: 0xffffff, emissiveMap: bt, emissiveIntensity: 0.7 });
-    const block = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.1, bd), [yel, yel, face, yel, yel, yel]);
-    const ypx = 120 + f.hit * 62 - 11;
-    block.userData.z = (ypx / 427 - 0.5) * (D - 0.12);
-    block.castShadow = true;
-    block.position.z = block.userData.z;
-    m.add(block);
-    m.userData.block = block;
-    return (group.add(m), m);
-  });
-
-  const guideGeo = new THREE.BufferGeometry();
-  guideGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(5 * 2 * 3), 3));
-  const guides = new THREE.LineSegments(guideGeo, new THREE.LineDashedMaterial({ color: 0xffd400, dashSize: 0.14, gapSize: 0.1, transparent: true, opacity: 0 }));
-  guides.frustumCulled = false;
-  group.add(guides);
-  const CORNERS = [[-W / 2 + 0.1, -D / 2 + 0.1], [W / 2 - 0.1, -D / 2 + 0.1], [W / 2 - 0.1, D / 2 - 0.1], [-W / 2 + 0.1, D / 2 - 0.1], [0, 0]];
-
-  const labels = FILES.map((f) => {
+  const labels = INFO.map((f) => {
     const el = document.createElement('div');
     el.className = 'label';
     const b = document.createElement('div'); b.textContent = f.check;
@@ -148,89 +152,87 @@
     el.append(b, s, d);
     labelsEl.append(el);
     const line = document.createElementNS(SVGNS, 'line');
-    leaders.append(line);
-    return { el, line };
+    const dot = document.createElementNS(SVGNS, 'circle'); dot.setAttribute('r', 5);
+    leaders.append(line, dot);
+    return { el, line, dot };
   });
 
+  const clamp = (v) => Math.min(1, Math.max(0, v));
   const smooth = (t) => t * t * (3 - 2 * t);
-  let p = 0, s = 0, w = 0, h = 0, visible = true;
+  const backOut = (t) => { const c = 1.1; const x = t - 1; return 1 + (c + 1) * x * x * x + c * x * x; };
+  let P = 0, S = 0, w = 0, h = 0, visible = true, hover = -1;
   const ptr = { x: 0, y: 0, sx: 0, sy: 0 };
   const drag = { on: false, x: 0, yaw: 0, vel: 0 };
   const ray = new THREE.Raycaster();
   const ndc = new THREE.Vector2(9, 9);
-  let hover = -1;
   const lift = [0, 0, 0, 0, 0];
 
   function resize() {
     w = canvas.clientWidth; h = canvas.clientHeight;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    camera.fov = w < 900 ? 58 : 42;
+    camera.fov = w < 900 ? 52 : 38;
     camera.updateProjectionMatrix();
   }
-
   function scroll() {
     const r = section.getBoundingClientRect();
-    s = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
-    p = still ? 1 : smooth(Math.min(1, (1 - Math.abs(s * 2 - 1)) * 2.2));
+    S = clamp(-r.top / (r.height - innerHeight));
+    P = still ? 1 : smooth(clamp((1 - Math.abs(S * 2 - 1)) * 2.4));
   }
 
-  const v = new THREE.Vector3();
-  function draw() {
-    ptr.sx += (ptr.x - ptr.sx) * 0.06; ptr.sy += (ptr.y - ptr.sy) * 0.06;
+  const v = new THREE.Vector3(), right = new THREE.Vector3();
+  function draw(t) {
     if (!drag.on) { drag.yaw += drag.vel; drag.vel *= 0.94; }
-    ray.setFromCamera(ndc, camera);
-    const hit = p > 0.15 ? ray.intersectObjects(slabs, true)[0] : null;
-    hover = -1;
-    if (hit) { let o = hit.object; while (o && slabs.indexOf(o) < 0) o = o.parent; hover = slabs.indexOf(o); }
-    canvas.style.cursor = drag.on ? 'grabbing' : hover >= 0 ? 'pointer' : 'grab';
-    lift.forEach((_, i) => { lift[i] += ((hover === i ? 0.28 : 0) - lift[i]) * 0.15; });
-    labels.forEach((l, i) => l.el.classList.toggle('on', hover === i));
-    const gap = T + 0.08 + p * 1.0;
-    slabs.forEach((m, i) => {
-      const k = i - 2;
-      m.position.set(k * p * 0.32, k * gap + lift[i], -k * p * 0.9);
-      m.rotation.y = k * p * 0.17;
-      m.userData.block.position.y = topY + 0.055 + p * (0.55 + 0.08 * i);
-    });
-    const pos = guideGeo.attributes.position.array;
-    const lo = slabs[0].position, hi = slabs[4].position;
-    CORNERS.forEach((c, i) => {
-      const o = i * 6;
-      pos[o] = c[0] + lo.x; pos[o + 1] = lo.y + topY; pos[o + 2] = c[1] + lo.z;
-      pos[o + 3] = c[0] + hi.x; pos[o + 4] = hi.y + topY; pos[o + 5] = c[1] + hi.z;
-    });
-    guideGeo.attributes.position.needsUpdate = true;
-    guides.computeLineDistances();
-    guides.material.opacity = Math.min(1, p * 1.4) * 0.55;
+    ptr.sx += (ptr.x - ptr.sx) * 0.05; ptr.sy += (ptr.y - ptr.sy) * 0.05;
 
-    group.rotation.y = -1.3 + s * 1.5 + ptr.sx * 0.2 + drag.yaw;
+    ray.setFromCamera(ndc, camera);
+    const hit = P > 0.3 ? ray.intersectObjects(parts, true)[0] : null;
+    hover = -1;
+    if (hit) { let o = hit.object; while (o && parts.indexOf(o) < 0) o = o.parent; hover = parts.indexOf(o); }
+    canvas.style.cursor = drag.on ? 'grabbing' : hover >= 0 ? 'pointer' : 'grab';
+
+    parts.forEach((g, i) => {
+      lift[i] += ((hover === i ? 0.3 : 0) - lift[i]) * 0.14;
+      const e = backOut(clamp((P - (4 - i) * 0.07) / 0.72));
+      const dir = i % 2 ? 1 : -1;
+      const idle = still ? 0 : t * 0.00016 * dir * Math.min(1, e);
+      g.position.y = rest[i] + (i - 2) * EXTRA * e * 1.05 + lift[i] + (still ? 0 : Math.sin(t * 0.0012 + i) * 0.05 * Math.min(1, e));
+      g.rotation.y = dir * e * 0.55 + idle * 1000 * 0.35;
+      g.rotation.z = Math.sin(i * 1.7) * 0.05 * e;
+      g.userData.e = e;
+      accents[i].emissiveIntensity += ((hover === i ? 1.6 : 0.55) - accents[i].emissiveIntensity) * 0.15;
+    });
+
+    group.rotation.y = -0.85 + S * 1.9 + ptr.sx * 0.25 + drag.yaw;
     group.rotation.x = ptr.sy * 0.05;
-    group.position.x = w < 900 ? 0 : 0.5;
-    camera.position.set(0, 5.6 + p * 2.6, 12.6 + (w < 900 ? 5 : 0));
-    camera.lookAt(0, -0.6, 0);
+    group.position.x = w < 900 ? 0 : 1.25;
+    const dist = (w < 900 ? 19 : 13.4) - P * 0.8;
+    camera.position.set(0, 3.2 + P * 3.2, dist);
+    camera.lookAt(0, -0.35, 0);
     renderer.render(scene, camera);
+
+    camera.updateMatrixWorld();
+    right.setFromMatrixColumn(camera.matrixWorld, 0);
     group.updateMatrixWorld(true);
     labels.forEach((l, i) => {
-      v.set(2.4, 0, 0).applyMatrix4(slabs[i].matrixWorld).project(camera);
+      v.set(0, 0, 0).applyMatrix4(parts[i].matrixWorld).addScaledVector(right, 1.75).project(camera);
       const x = (v.x * 0.5 + 0.5) * w, y = (-v.y * 0.5 + 0.5) * h;
-      const o = Math.max(0, Math.min(1, p * 1.6 - 0.35 - i * 0.04));
+      const o = clamp((parts[i].userData.e || 0) * 1.5 - 0.35);
       l.line.setAttribute('x1', x); l.line.setAttribute('y1', y);
-      l.line.setAttribute('x2', x + 70 * o); l.line.setAttribute('y2', y);
-      l.line.style.opacity = o;
-      l.el.style.left = (x + 76) + 'px'; l.el.style.top = y + 'px'; l.el.style.opacity = o;
+      l.line.setAttribute('x2', x + 64 * o); l.line.setAttribute('y2', y);
+      l.dot.setAttribute('cx', x); l.dot.setAttribute('cy', y);
+      l.line.style.opacity = o; l.dot.style.opacity = o;
+      l.el.classList.toggle('on', hover === i);
+      l.el.style.left = (x + 74) + 'px'; l.el.style.top = y + 'px'; l.el.style.opacity = o;
     });
   }
 
-  function loop() {
-    if (visible) draw();
-    requestAnimationFrame(loop);
-  }
+  function loop(t) { if (visible) draw(t); requestAnimationFrame(loop); }
 
   addEventListener('scroll', scroll, { passive: true });
   addEventListener('resize', resize);
-  if (!still) addEventListener('pointermove', (e) => { ptr.x = e.clientX / innerWidth - 0.5; ptr.y = e.clientY / innerHeight - 0.5; }, { passive: true });
   if (!still) {
+    addEventListener('pointermove', (e) => { ptr.x = e.clientX / innerWidth - 0.5; ptr.y = e.clientY / innerHeight - 0.5; }, { passive: true });
     canvas.addEventListener('pointerdown', (e) => { drag.on = true; drag.x = e.clientX; drag.vel = 0; canvas.setPointerCapture(e.pointerId); });
     canvas.addEventListener('pointermove', (e) => {
       const r = canvas.getBoundingClientRect();
@@ -239,14 +241,8 @@
     });
     const end = () => { drag.on = false; };
     canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
-    canvas.addEventListener('pointerleave', () => { ndc.set(9, 9); });
+    canvas.addEventListener('pointerleave', () => ndc.set(9, 9));
   }
   new IntersectionObserver((e) => { visible = e[0].isIntersecting; }).observe(section);
-  resize(); scroll();
-  const ready = document.fonts && document.fonts.load
-    ? Promise.all([document.fonts.load('700 26px "JetBrains Mono"'), document.fonts.load('400 28px "JetBrains Mono"')]) : Promise.resolve();
-  ready.catch(() => {}).then(() => {
-    slabs.forEach((m, i) => { const mat = m.children[0].material; mat.map.dispose(); const t = texture(FILES[i]); mat.map = t; mat.emissiveMap = t; mat.needsUpdate = true; const bm = m.userData.block.material[2]; bm.map.dispose(); const b = blockTexture(FILES[i]); bm.map = b; bm.emissiveMap = b; bm.needsUpdate = true; });
-  });
-  loop();
+  resize(); scroll(); requestAnimationFrame(loop);
 })();
