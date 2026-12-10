@@ -10,15 +10,15 @@
   const W = 4.8, D = 2.0, T = 0.3;
 
   const FILES = [
-    { name: 'src/config.js', check: 'secrets-in-frontend-code', at: 'src/config.js:2', hit: 1,
+    { name: 'src/config.js', check: 'secrets-in-frontend-code', desc: 'API keys and tokens in code that ships to the browser.', at: 'src/config.js:2', hit: 1,
       code: ['const API_URL = "/api";', 'const API_KEY = "sk-xxxxxxxx";', 'export { API_URL, API_KEY };'] },
-    { name: 'src/db.js', check: 'data-access-without-rules', at: 'src/db.js:2', hit: 1,
+    { name: 'src/db.js', check: 'data-access-without-rules', desc: 'A database client used from the frontend with no row-level rules.', at: 'src/db.js:2', hit: 1,
       code: ['const db = createClient(URL, KEY);', 'const rows = await db.from("orders")', '  .select("*");'] },
-    { name: 'server/upload.js', check: 'unlimited-uploads', at: 'server/upload.js:2', hit: 1,
+    { name: 'server/upload.js', check: 'unlimited-uploads', desc: 'Upload handler with no size cap or type allowlist on the server.', at: 'server/upload.js:2', hit: 1,
       code: ['app.post("/upload",', '  upload.any(),', '  (req, res) => save(req.files));'] },
-    { name: 'src/app.js', check: 'paid-features-unchecked-on-server', at: 'src/app.js:1', hit: 0,
+    { name: 'src/app.js', check: 'paid-features-unchecked-on-server', desc: 'A pro feature gated only by a browser flag anyone can flip.', at: 'src/app.js:1', hit: 0,
       code: ['if (localStorage.getItem("pro")) {', '  unlockExport();', '}'] },
-    { name: 'api/chat.js', check: 'uncapped-ai-endpoint', at: 'api/chat.js:2', hit: 1,
+    { name: 'api/chat.js', check: 'uncapped-ai-endpoint', desc: 'A paid AI route with no auth and no rate limit in front.', at: 'api/chat.js:2', hit: 1,
       code: ['export default async (req, res) => {', '  const out = await llm.create(req.body);', '  res.json(out);', '};'] }
   ];
 
@@ -144,7 +144,8 @@
     el.className = 'label';
     const b = document.createElement('div'); b.textContent = f.check;
     const s = document.createElement('span'); s.textContent = f.at;
-    el.append(b, s);
+    const d = document.createElement('div'); d.className = 'd'; d.textContent = f.desc;
+    el.append(b, s, d);
     labelsEl.append(el);
     const line = document.createElementNS(SVGNS, 'line');
     leaders.append(line);
@@ -154,6 +155,11 @@
   const smooth = (t) => t * t * (3 - 2 * t);
   let p = 0, s = 0, w = 0, h = 0, visible = true;
   const ptr = { x: 0, y: 0, sx: 0, sy: 0 };
+  const drag = { on: false, x: 0, yaw: 0, vel: 0 };
+  const ray = new THREE.Raycaster();
+  const ndc = new THREE.Vector2(9, 9);
+  let hover = -1;
+  const lift = [0, 0, 0, 0, 0];
 
   function resize() {
     w = canvas.clientWidth; h = canvas.clientHeight;
@@ -172,10 +178,18 @@
   const v = new THREE.Vector3();
   function draw() {
     ptr.sx += (ptr.x - ptr.sx) * 0.06; ptr.sy += (ptr.y - ptr.sy) * 0.06;
+    if (!drag.on) { drag.yaw += drag.vel; drag.vel *= 0.94; }
+    ray.setFromCamera(ndc, camera);
+    const hit = p > 0.15 ? ray.intersectObjects(slabs, true)[0] : null;
+    hover = -1;
+    if (hit) { let o = hit.object; while (o && slabs.indexOf(o) < 0) o = o.parent; hover = slabs.indexOf(o); }
+    canvas.style.cursor = drag.on ? 'grabbing' : hover >= 0 ? 'pointer' : 'grab';
+    lift.forEach((_, i) => { lift[i] += ((hover === i ? 0.28 : 0) - lift[i]) * 0.15; });
+    labels.forEach((l, i) => l.el.classList.toggle('on', hover === i));
     const gap = T + 0.08 + p * 1.0;
     slabs.forEach((m, i) => {
       const k = i - 2;
-      m.position.set(k * p * 0.32, k * gap, -k * p * 0.9);
+      m.position.set(k * p * 0.32, k * gap + lift[i], -k * p * 0.9);
       m.rotation.y = k * p * 0.17;
       m.userData.block.position.y = topY + 0.055 + p * (0.55 + 0.08 * i);
     });
@@ -190,7 +204,7 @@
     guides.computeLineDistances();
     guides.material.opacity = Math.min(1, p * 1.4) * 0.55;
 
-    group.rotation.y = -1.3 + s * 1.5 + ptr.sx * 0.2;
+    group.rotation.y = -1.3 + s * 1.5 + ptr.sx * 0.2 + drag.yaw;
     group.rotation.x = ptr.sy * 0.05;
     group.position.x = w < 900 ? 0 : 0.5;
     camera.position.set(0, 5.6 + p * 2.6, 12.6 + (w < 900 ? 5 : 0));
@@ -216,6 +230,17 @@
   addEventListener('scroll', scroll, { passive: true });
   addEventListener('resize', resize);
   if (!still) addEventListener('pointermove', (e) => { ptr.x = e.clientX / innerWidth - 0.5; ptr.y = e.clientY / innerHeight - 0.5; }, { passive: true });
+  if (!still) {
+    canvas.addEventListener('pointerdown', (e) => { drag.on = true; drag.x = e.clientX; drag.vel = 0; canvas.setPointerCapture(e.pointerId); });
+    canvas.addEventListener('pointermove', (e) => {
+      const r = canvas.getBoundingClientRect();
+      ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+      if (drag.on) { const dx = (e.clientX - drag.x) * 0.006; drag.yaw += dx; drag.vel = dx; drag.x = e.clientX; }
+    });
+    const end = () => { drag.on = false; };
+    canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
+    canvas.addEventListener('pointerleave', () => { ndc.set(9, 9); });
+  }
   new IntersectionObserver((e) => { visible = e[0].isIntersecting; }).observe(section);
   resize(); scroll();
   const ready = document.fonts && document.fonts.load

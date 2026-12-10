@@ -108,3 +108,7 @@ footer{background:var(--k);padding-top:28px;padding-bottom:40px;font-size:14px;c
 .found code{font-size:14px}
 @media(max-width:900px){.found li{grid-template-columns:1fr;gap:4px}.field{flex-direction:column}.field input{border-right:3px solid var(--k)}}
 .term{white-space:pre-wrap;overflow-wrap:anywhere}
+
+#gl{touch-action:pan-y}
+.label .d{display:none;white-space:normal;width:250px;margin-top:4px;color:#e8e8e8;font:500 13px/1.4 Archivo,system-ui,sans-serif}
+.label.on{z-index:5}.label.on b{color:#fff}.label.on .d{display:block}
