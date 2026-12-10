@@ -90,11 +90,11 @@
   const v = new THREE.Vector3();
   function draw() {
     p = progress();
-    const gap = 0.16 + p * 0.98;
+    const gap = 0.16 + p * 0.74;
     slabs.forEach((m, i) => { m.position.y = (i - 2) * gap; });
     group.rotation.y = -0.62 + p * 0.3;
-    group.position.x = w < 900 ? 0 : -1.1;
-    camera.position.set(0, 3.6 + p * 0.6, 9.6 + (w < 900 ? 4 : 0));
+    group.position.x = w < 900 ? 0 : 1.0;
+    camera.position.set(0, 7.2, 8.6 + (w < 900 ? 4 : 0));
     camera.lookAt(0, 0, 0);
     renderer.render(scene, camera);
     group.updateMatrixWorld(true);
