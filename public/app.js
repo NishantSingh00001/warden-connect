@@ -85,7 +85,7 @@
   bodyGeo.center();
   bodyGeo.computeBoundingBox();
   const topY = bodyGeo.boundingBox.max.y;
-  const bodyMat = new THREE.MeshStandardMaterial({ color: 0x232327, roughness: 0.38, metalness: 0.55 });
+  const bodyMat = new THREE.MeshStandardMaterial({ color: 0x17171a, roughness: 0.42, metalness: 0.6 });
   const planeGeo = new THREE.PlaneGeometry(W - 0.12, D - 0.12);
   planeGeo.rotateX(-Math.PI / 2);
 
@@ -160,8 +160,8 @@
     group.rotation.y = -1.0 + s * 1.15 + ptr.sx * 0.18;
     group.rotation.x = ptr.sy * 0.05;
     group.position.x = w < 900 ? 0 : 0.5;
-    camera.position.set(0, 6.4, 11.6 + (w < 900 ? 5 : 0));
-    camera.lookAt(0, -0.2, 0);
+    camera.position.set(0, 7.2, 14.2 + (w < 900 ? 5 : 0));
+    camera.lookAt(0, -0.9, 0);
     renderer.render(scene, camera);
     group.updateMatrixWorld(true);
     labels.forEach((l, i) => {
