@@ -125,3 +125,19 @@ canvas.stack{position:absolute;right:0;top:0;width:52%;height:100%;z-index:1;tou
   canvas.stack{width:100%;opacity:.35}
   .hero-foot,.pagehead>*{max-width:100%}
 }
+
+@media (max-width:900px){
+  .bar{gap:10px}
+  .wordmark{font-size:14px;white-space:nowrap}
+  .bar nav{gap:12px;font-size:13px}.bar nav a{white-space:nowrap}
+  .install dl>div,.checks dl>div{grid-template-columns:1fr;gap:10px}
+  .install dt{font-size:clamp(32px,11vw,56px)}
+  .hero{min-height:0;gap:28px}
+  .hero h1{font-size:clamp(40px,12.5vw,76px);max-width:none}
+  .pagehead .mid{font-size:clamp(40px,12.5vw,76px);max-width:none}
+  canvas.stack{position:relative;right:auto;top:auto;width:100%;opacity:1;height:340px;order:2;margin:0 auto}
+  .pagehead canvas.stack{height:260px;order:3}
+  .hero>*:not(canvas),.pagehead>*:not(canvas){max-width:100%}
+  .sticky .big{font-size:clamp(26px,8vw,44px);top:3vh}
+  .cmd{font-size:12px}
+}
