@@ -107,3 +107,4 @@ footer{background:var(--k);padding-top:28px;padding-bottom:40px;font-size:14px;c
 .found span{font-weight:800}
 .found code{font-size:14px}
 @media(max-width:900px){.found li{grid-template-columns:1fr;gap:4px}.field{flex-direction:column}.field input{border-right:3px solid var(--k)}}
+.term{white-space:pre-wrap;overflow-wrap:anywhere}
