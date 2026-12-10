@@ -65,7 +65,7 @@ h2{font-size:clamp(30px,4.6vw,56px);line-height:1.08;letter-spacing:-.03em;font-
 .layer[data-i="0"]{--i:0;--hue:#6d8bff}.layer[data-i="1"]{--i:1;--hue:#7cf7c3}.layer[data-i="2"]{--i:2;--hue:#ffd36d}
 .layer[data-i="3"]{--i:3;--hue:#ff7ad9}.layer[data-i="4"]{--i:4;--hue:#ff6d6d}
 .layer .tag,.layer i{position:absolute;left:calc(100% + 38px);white-space:nowrap;text-align:left;opacity:calc(var(--p) * 1.4 - .35);
-  transform:rotateZ(34deg) rotateX(-62deg) translateX(calc((1 - var(--p)) * -20px));transform-origin:left center}
+  transform:rotateZ(calc(34deg - var(--p) * 10deg)) rotateX(calc(-62deg + var(--p) * 14deg)) translateX(calc((1 - var(--p)) * -20px));transform-origin:left center}
 .layer .tag{top:20%;font:700 15px system-ui,sans-serif;color:var(--text);padding-left:34px}
 .layer i{top:20%;margin-top:22px;font-style:normal;font-size:12.5px;color:var(--mute);padding-left:34px}
 .layer .tag::before{content:"";position:absolute;left:-36px;top:50%;width:60px;height:1px;background:linear-gradient(90deg,transparent,var(--hue))}
