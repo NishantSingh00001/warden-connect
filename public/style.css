@@ -144,3 +144,12 @@ canvas.stack{position:absolute;right:0;top:0;width:52%;height:100%;z-index:1;tou
 
 .band .big.dark{max-width:9ch}
 @media (max-width:900px){.band canvas.stack{height:260px;order:3}.band .big.dark{max-width:none;font-size:clamp(34px,11vw,64px)}}
+
+.cap{display:none}
+@media (max-width:900px){
+  .cap{display:block;position:absolute;left:var(--pad);right:var(--pad);bottom:4vh;z-index:4;background:var(--k);border:2px solid var(--y);padding:12px 14px;opacity:0;transition:opacity .2s}
+  .cap.on{opacity:1}
+  .cap b{display:block;color:var(--y);font:700 13px "JetBrains Mono",monospace;overflow-wrap:anywhere}
+  .cap span{display:block;color:var(--g);font:12px "JetBrains Mono",monospace}
+  .cap p{margin-top:6px;font-size:14px;line-height:1.35}
+}

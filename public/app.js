@@ -273,6 +273,8 @@
     const catcher = new THREE.Mesh(new THREE.PlaneGeometry(26, 26).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.5 }));
     catcher.position.y = FLOOR + 0.1; catcher.receiveShadow = true; scene.add(catcher);
 
+    const cap = document.getElementById('cap');
+    let capIdx = -1;
     const labels = hero ? [] : INFO.map((f) => {
       const el = document.createElement('div'); el.className = 'label';
       const b = document.createElement('div'); b.textContent = f.check;
@@ -348,6 +350,11 @@
         const d = Math.abs(scanY - parts[i].position.y); if (d < nd) { nd = d; near = i; }
         const dm = parts[i].userData.docMat; if (dm) dm.emissiveIntensity = 0.05 + found * 0.45;
       });
+      if (!hero && cap) {
+        const show = w < 900 && SC > 0.05 && SC < 0.98 && focus > 0.3;
+        if (show && capIdx !== near) { capIdx = near; cap.children[0].textContent = INFO[near].check; cap.children[1].textContent = INFO[near].at; cap.children[2].textContent = INFO[near].desc; }
+        cap.classList.toggle('on', show);
+      }
       scanner.visible = !still && focus > 0.02;
       scanner.position.y = scanY;
       const a0 = axis.geometry.attributes.position.array;
